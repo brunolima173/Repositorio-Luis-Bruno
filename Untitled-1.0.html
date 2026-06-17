@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Periféricos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1d4ed8;
+            border-radius: 10px;
+        }
+        @media print {
+            aside, header, #registro, .flex-wrap, #graficos, th:last-child, td:last-child {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            #historico {
+                margin-top: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-all duration-300">
+
+<div class="flex min-h-screen">
+
+    <aside class="w-64 bg-blue-700 text-white p-5 hidden md:block print:hidden">
+        <h1 class="text-2xl font-bold mb-10">Controle Labs</h1>
+        <nav class="space-y-4">
+            <a href="#dashboard" class="block hover:bg-blue-600 p-3 rounded transition">Dashboard</a>
+            <a href="#registro" class="block hover:bg-blue-600 p-3 rounded transition">Registrar</a>
+            <a href="#historico" class="block hover:bg-blue-600 p-3 rounded transition">Histórico</a>
+            <a href="#graficos" class="block hover:bg-blue-600 p-3 rounded transition">Estatísticas</a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-6">
+
+        <header class="flex justify-between items-center mb-6 print:hidden">
+            <div>
+                <h2 class="text-3xl font-bold text-slate-800 dark:text-white">
+                    Sistema de Controle de Periféricos
+                </h2>
+            </div>
+            <button id="darkModeBtn" class="bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-800 px-4 py-2 rounded font-medium shadow hover:opacity-90 transition">
+                🌙 Dark Mode
+            </button>
+        </header>
+
+        <section id="dashboard" class="mb-10">
+            <h3 class="text-2xl font-bold mb-4 text-slate-800 dark:text-white">Dashboard</h3>
+
+            <div class="grid md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-white dark:bg-slate-800 p-5 rounded shadow">
+                    <h4 class="font-bold text-slate-500 dark:text-slate-400">Total Estoque</h4>
+                    <p id="totalEstoque" class="text-3xl font-bold text-blue-600 dark:text-blue-400">0</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-5 rounded shadow">
+                    <h4 class="font-bold text-slate-500 dark:text-slate-400">Movimentações</h4>
+                    <p id="totalMov" class="text-3xl font-bold text-green-600 dark:text-green-400">0</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-5 rounded shadow">
+                    <h4 class="font-bold text-slate-500 dark:text-slate-400">Autorizadas</h4>
+                    <p id="totalAutorizadas" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">0</p>
+                </div>
+                <div class="bg-red-100 dark:bg-red-950/40 p-5 rounded shadow border border-red-200 dark:border-red-900">
+                    <h4 class="font-bold text-red-600 dark:text-red-400">Incidentes</h4>
+                    <p id="totalIncidentes" class="text-3xl font-bold text-red-700 dark:text-red-400">0</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-800 p-5 rounded shadow">
+                    <h3 class="text-xl font-bold mb-4 text-slate-800 dark:text-white border-b pb-2 dark:border-slate-700">Laboratório 1</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Mouses:</span> <span id="lab1Mouse" class="font-bold">0</span></div>
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Teclados:</span> <span id="lab1Teclado" class="font-bold">0</span></div>
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Fones:</span> <span id="lab1Fone" class="font-bold">0</span></div>
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Cabos:</span> <span id="lab1Cabos" class="font-bold">0</span></div>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-5 rounded shadow">
+                    <h3 class="text-xl font-bold mb-4 text-slate-800 dark:text-white border-b pb-2 dark:border-slate-700">Laboratório 2</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Mouses:</span> <span id="lab2Mouse" class="font-bold">0</span></div>
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Teclados:</span> <span id="lab2Teclado" class="font-bold">0</span></div>
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Fones:</span> <span id="lab2Fone" class="font-bold">0</span></div>
+                        <div class="bg-slate-100 dark:bg-slate-700 p-3 rounded flex justify-between"><span>Cabos:</span> <span id="lab2Cabos" class="font-bold">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="registro" class="mt-10 print:hidden">
+            <div class="bg-white dark:bg-slate-800 rounded shadow p-6">
+                <h2 id="formTitulo" class="text-2xl font-bold mb-5 text-slate-800 dark:text-white">Registrar Movimentação</h2>
+                <form id="movimentacaoForm" class="grid md:grid-cols-2 gap-4">
+                    <select id="tipo" class="border dark:border-slate-600 bg-transparent p-3 rounded dark:text-white">
+                        <option class="dark:bg-slate-800" value="Entrada">Entrada</option>
+                        <option class="dark:bg-slate-800" value="Saída">Saída</option>
+                    </select>
+                    <select id="laboratorio" class="border dark:border-slate-600 bg-transparent p-3 rounded dark:text-white">
+                        <option class="dark:bg-slate-800">Laboratório 1</option>
+                        <option class="dark:bg-slate-800">Laboratório 2</option>
+                    </select>
+                    <select id="item" class="border dark:border-slate-600 bg-transparent p-3 rounded dark:text-white">
+                        <option class="dark:bg-slate-800">Mouse</option>
+                        <option class="dark:bg-slate-800">Teclado</option>
+                        <option class="dark:bg-slate-800">Fone</option>
+                        <option class="dark:bg-slate-800">Cabo HDMI</option>
+                        <option class="dark:bg-slate-800">Cabo USB</option>
+                        <option class="dark:bg-slate-800">Cabo Rede</option>
+                        <option class="dark:bg-slate-800">Adaptador</option>
+                        <option class="dark:bg-slate-800">Webcam</option>
+                        <option class="dark:bg-slate-800">Outros</option>
+                    </select>
+                    <input type="number" id="quantidade" min="1" placeholder="Quantidade" class="border dark:border-slate-600 bg-transparent p-3 rounded dark:text-white">
+                    
+                    <div class="col-span-2 py-2">
+                        <label class="mr-4 cursor-pointer text-slate-700 dark:text-slate-300">
+                            <input type="radio" name="status" value="autorizado" checked class="mr-1"> Com Autorização
+                        </label>
+                        <label class="cursor-pointer text-slate-700 dark:text-slate-300">
+                            <input type="radio" name="status" value="nao_autorizado" class="mr-1"> Sem Autorização (Incidente)
+                        </label>
+                    </div>
+
+                    <div id="autorizadoBox" class="col-span-2 grid md:grid-cols-2 gap-4">
+                        <input id="responsavel" placeholder="Responsável" class="border dark:border-slate-600 bg-transparent p-3 rounded dark:text-white">
+                        <input id="autorizador" placeholder="Autorizador" class="border dark:border-slate-600 bg-transparent p-3 rounded dark:text-white">
+                        <input id="motivo" placeholder="Motivo" class="border dark:border-slate-600 bg-transparent p-3 rounded col-span-2 dark:text-white">
+                    </div>
+
+                    <div id="incidenteBox" class="hidden col-span-2">
+                        <textarea id="observacoes" placeholder="Observações do Incidente" class="border dark:border-slate-600 bg-transparent p-3 rounded w-full h-24 dark:text-white"></textarea>
+                    </div>
+
+                    <div class="col-span-2 flex gap-2">
+                        <button type="submit" id="btnSalvarForm" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded flex-1 font-bold transition">
+                            Registrar Movimentação
+                        </button>
+                        <button type="button" id="btnCancelarEdicao" class="hidden bg-slate-500 hover:bg-slate-600 text-white p-3 rounded font-bold transition">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <div class="flex flex-wrap gap-2 my-6 print:hidden">
+            <button id="btnExportarCSV" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 font-medium shadow transition">
+                Exportar CSV
+            </button>
+            <button id="btnExportarPDF" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 font-medium shadow transition">
+                Imprimir Relatório
+            </button>
+            <button id="btnLimpar" class="bg-slate-700 text-white px-4 py-2 rounded hover:bg-slate-800 font-medium shadow transition ml-auto">
+                Limpar Histórico
+            </button>
+        </div>
+
+        <section id="historico" class="mt-10">
+            <div class="bg-white dark:bg-slate-800 p-6 rounded shadow">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4 print:hidden">
+                    <h3 class="text-xl font-bold dark:text-white">Histórico de Movimentações</h3>
+                    <div class="flex gap-3 w-full md:w-auto">
+                        <input id="pesquisa" placeholder="Pesquisar..." class="border dark:border-slate-600 bg-transparent p-2 rounded dark:text-white flex-1 md:w-64">
+                        <select id="filtroLab" class="border dark:border-slate-600 bg-transparent p-2 rounded dark:text-white">
+                            <option class="dark:bg-slate-800">Todos</option>
+                            <option class="dark:bg-slate-800">Laboratório 1</option>
+                            <option class="dark:bg-slate-800">Laboratório 2</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                                <th class="p-3 border dark:border-slate-600">Data</th>
+                                <th class="p-3 border dark:border-slate-600">Lab</th>
+                                <th class="p-3 border dark:border-slate-600">Item</th>
+                                <th class="p-3 border dark:border-slate-600">Qtd</th>
+                                <th class="p-3 border dark:border-slate-600">Tipo</th>
+                                <th class="p-3 border dark:border-slate-600">Status</th>
+                                <th class="p-3 border dark:border-slate-600">Responsável/Obs</th>
+                                <th class="p-3 border dark:border-slate-600 print:hidden">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaHistorico" class="divide-y dark:divide-slate-700">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="graficos" class="mt-10 print:hidden">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-slate-800 p-4 rounded shadow">
+                    <h4 class="font-bold text-center mb-2 text-slate-700 dark:text-slate-300">Movimentações por Laboratório</h4>
+                    <div class="relative h-64">
+                        <canvas id="graficoLabs"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-4 rounded shadow">
+                    <h4 class="font-bold text-center mb-2 text-slate-700 dark:text-slate-300">Volume de Entradas vs. Saídas</h4>
+                    <div class="relative h-64">
+                        <canvas id="graficoTipos"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    // Memória de Dados Global
+    let movimentacoes = JSON.parse(localStorage.getItem("movimentacoes")) || [];
+    let editandoId = null;
+
+    // Instâncias Globais dos Gráficos para Evitar Leak/Sobreposição
+    let chartLabsInstance = null;
+    let chartTiposInstance = null;
+
+    /* ==========================================
+       DARK MODE
+    ========================================== */
+    const darkBtn = document.getElementById("darkModeBtn");
+    if (localStorage.getItem("darkMode") === "true") {
+        document.documentElement.classList.add("dark");
+    }
+
+    darkBtn.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+        localStorage.setItem("darkMode", document.documentElement.classList.contains("dark"));
+        atualizarGraficos(); // Redesenha com cores condizentes se necessário
+    });
+
+    /* ==========================================
+       STATUS AUTORIZADO / INCIDENTE UI SWITCH
+    ========================================== */
+    const radiosStatus = document.querySelectorAll('input[name="status"]');
+    const autorizadoBox = document.getElementById("autorizadoBox");
+    const incidenteBox = document.getElementById("incidenteBox");
+
+    function alternarCamposStatus(status) {
+        if (status === "autorizado") {
+            autorizadoBox.classList.remove("hidden");
+            incidenteBox.classList.add("hidden");
+            document.getElementById("observacoes").value = "";
+        } else {
+            autorizadoBox.classList.add("hidden");
+            incidenteBox.classList.remove("hidden");
+            document.getElementById("responsavel").value = "";
+            document.getElementById("autorizador").value = "";
+            document.getElementById("motivo").value = "";
+        }
+    }
+
+    radiosStatus.forEach(radio => {
+        radio.addEventListener("change", () => {
+            if (radio.checked) alternarCamposStatus(radio.value);
+        });
+    });
+
+    /* ==========================================
+       LÓGICA DO SISTEMA DE ESTOQUE INTEGRADO
+    ========================================== */
+    function normalizarCategoriaItem(item) {
+        if (item.toLowerCase().includes("mouse")) return "Mouse";
+        if (item.toLowerCase().includes("teclado")) return "Teclado";
+        if (item.toLowerCase().includes("fone")) return "Fone";
+        return "Cabos"; 
+    }
+
+    function calcularEstoqueAtual(excluirId = null) {
+        const estoque = {
+            "Laboratório 1": { "Mouse": 0, "Teclado": 0, "Fone": 0, "Cabos": 0 },
+            "Laboratório 2": { "Mouse": 0, "Teclado": 0, "Fone": 0, "Cabos": 0 }
+        };
+
+        movimentacoes.forEach(m => {
+            if (m.id === excluirId) return; // ignora registro em caso de exclusão ou recalculo de edição
+
+            const lab = m.laboratorio;
+            const cat = normalizarCategoriaItem(m.item);
+
+            if (estoque[lab] && estoque[lab][cat] !== undefined) {
+                if (m.tipo === "Entrada") {
+                    estoque[lab][cat] += m.quantidade;
+                } else if (m.tipo === "Saída") {
+                    estoque[lab][cat] -= m.quantidade;
+                }
+            }
+        });
+
+        return estoque;
+    }
+
+    /* ==========================================
+       FORMULÁRIO E SALVAMENTO/VALIDAÇÃO
+    ========================================== */
+    const form = document.getElementById("movimentacaoForm");
+    const btnCancelar = document.getElementById("btnCancelarEdicao");
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        salvarMovimentacao();
+    });
+
+    btnCancelar.addEventListener("click", () => {
+        finalizarModoEdicao();
+    });
+
+    function salvarMovimentacao() {
+        const tipo = document.getElementById("tipo").value;
+        const laboratorio = document.getElementById("laboratorio").value;
+        const item = document.getElementById("item").value;
+        const quantidade = parseInt(document.getElementById("quantidade").value);
+        const status = document.querySelector('input[name="status"]:checked').value;
+
+        const responsavel = document.getElementById("responsavel").value.trim();
+        const autorizador = document.getElementById("autorizador").value.trim();
+        const motivo = document.getElementById("motivo").value.trim();
+        const observacoes = document.getElementById("observacoes").value.trim();
+
+        if (!quantidade || quantidade <= 0) {
+            alert("Por favor, informe uma quantidade válida maior que zero.");
+            return;
+        }
+
+        // Simula estoque futuro sem a transação atual para checar consistência
+        const estoqueFuturo = calcularEstoqueAtual(editandoId);
+        const cat = normalizarCategoriaItem(item);
+
+        if (tipo === "Saída") {
+            const estoqueDisponivel = estoqueFuturo[laboratorio][cat];
+            if (estoqueDisponivel < quantidade) {
+                alert(`Operação cancelada! Estoque insuficiente de [${cat}] no [${laboratorio}]. Disponível atual: ${estoqueDisponivel}.`);
+                return;
+            }
+        }
+
+        const registro = {
+            id: editandoId || Date.now(),
+            dataHora: editandoId 
+                ? movimentacoes.find(m => m.id === editandoId).dataHora 
+                : new Date().toLocaleString("pt-BR"),
+            laboratorio,
+            item,
+            quantidade,
+            tipo,
+            status,
+            responsavel: status === "autorizado" ? (responsavel || "-") : "-",
+            autorizador: status === "autorizado" ? (autorizador || "-") : "-",
+            motivo: status === "autorizado" ? (motivo || "-") : "-",
+            observacoes: status === "nao_autorizado" ? (observacoes || "-") : "-"
+        };
+
+        if (editandoId) {
+            movimentacoes = movimentacoes.map(m => m.id === editandoId ? registro : m);
+            finalizarModoEdicao();
+        } else {
+            movimentacoes.push(registro);
+        }
+
+        salvarLocalStorage();
+        form.reset();
+        alternarCamposStatus("autorizado");
+        atualizarTela();
+    }
+
+    function finalizarModoEdicao() {
+        editandoId = null;
+        document.getElementById("formTitulo").textContent = "Registrar Movimentação";
+        document.getElementById("btnSalvarForm").textContent = "Registrar Movimentação";
+        btnCancelar.classList.add("hidden");
+        form.reset();
+        alternarCamposStatus("autorizado");
+    }
+
+    /* ==========================================
+       PERSISTÊNCIA LOCAL STORAGE
+    ========================================== */
+    function salvarLocalStorage() {
+        localStorage.setItem("movimentacoes", JSON.stringify(movimentacoes));
+    }
+
+    /* ==========================================
+       RENDERIZAÇÃO DA TABELA & FILTROS CUMULATIVOS
+    ========================================== */
+    function renderTabela() {
+        const tabela = document.getElementById("tabelaHistorico");
+        tabela.innerHTML = "";
+
+        const busca = document.getElementById("pesquisa").value.toLowerCase();
+        const filtroLab = document.getElementById("filtroLab").value;
+
+        let listaFiltrada = movimentacoes.filter(m => {
+            const matchLab = (filtroLab === "Todos" || m.laboratorio === filtroLab);
+            
+            const termoRespObs = m.status === "autorizado" ? m.responsavel : m.observacoes;
+            const matchBusca = !busca || 
+                m.item.toLowerCase().includes(busca) ||
+                m.tipo.toLowerCase().includes(busca) ||
+                m.status.toLowerCase().includes(busca) ||
+                termoRespObs.toLowerCase().includes(busca);
+
+            return matchLab && matchBusca;
+        });
+
+        // Ordenação Descendente (Novos primeiro)
+        listaFiltrada.sort((a, b) => b.id - a.id);
+
+        if (listaFiltrada.length === 0) {
+            tabela.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Nenhum registro encontrado.</td></tr>`;
+            return;
+        }
+
+        listaFiltrada.forEach(m => {
+            const corTipo = m.tipo === "Entrada" ? "text-green-600 dark:text-green-400" : "text-amber-600 dark:text-amber-400";
+            const badgeStatus = m.status === "autorizado" 
+                ? '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-semibold dark:bg-green-900/40 dark:text-green-300">Autorizado</span>'
+                : '<span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-semibold dark:bg-red-900/40 dark:text-red-300">Incidente</span>';
+            
+            const descricaoResponsabilidade = m.status === "autorizado" 
+                ? `<div><strong>Resp:</strong> ${m.responsavel} <br><small class="text-slate-400">Motivo: ${m.motivo}</small></div>`
+                : `<div><strong>Obs:</strong> ${m.observacoes}</div>`;
+
+            tabela.innerHTML += `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition">
+                <td class="p-3 text-sm border dark:border-slate-700">${m.dataHora}</td>
+                <td class="p-3 text-sm border dark:border-slate-700 font-medium">${m.laboratorio}</td>
+                <td class="p-3 text-sm border dark:border-slate-700">${m.item}</td>
+                <td class="p-3 text-sm border dark:border-slate-700 font-bold">${m.quantidade}</td>
+                <td class="p-3 text-sm border dark:border-slate-700 font-bold ${corTipo}">${m.tipo}</td>
+                <td class="p-3 text-sm border dark:border-slate-700">${badgeStatus}</td>
+                <td class="p-3 text-sm border dark:border-slate-700">${descricaoResponsabilidade}</td>
+                <td class="p-3 text-sm border dark:border-slate-700 print:hidden">
+                    <div class="flex gap-1">
+                        <button onclick="editar(${m.id})" class="bg-yellow-500 hover:bg-yellow-600 text-white px-2 py-1 rounded text-xs transition">Editar</button>
+                        <button onclick="excluir(${m.id})" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs transition">Excluir</button>
+                    </div>
+                </td>
+            </tr>
+            `;
+        });
+    }
+
+    /* ==========================================
+       AÇÕES: EDITAR & EXCLUIR
+    ========================================== */
+    window.editar = function(id) {
+        const mov = movimentacoes.find(m => m.id === id);
+        if (!mov) return;
+
+        editandoId = id;
+        document.getElementById("formTitulo").textContent = "Editando Movimentação ✏️";
+        document.getElementById("btnSalvarForm").textContent = "Atualizar Registro";
+        btnCancelar.classList.remove("hidden");
+
+        document.getElementById("tipo").value = mov.tipo;
+        document.getElementById("laboratorio").value = mov.laboratorio;
+        document.getElementById("item").value = mov.item;
+        document.getElementById("quantidade").value = mov.quantidade;
+        
+        const radioTarget = document.querySelector(`input[name="status"][value="${mov.status}"]`);
+        if (radioTarget) {
+            radioTarget.checked = true;
+            alternarCamposStatus(mov.status);
+        }
+
+        if (mov.status === "autorizado") {
+            document.getElementById("responsavel").value = mov.responsavel === "-" ? "" : mov.responsavel;
+            document.getElementById("autorizador").value = mov.autorizador === "-" ? "" : mov.autorizador;
+            document.getElementById("motivo").value = mov.motivo === "-" ? "" : mov.motivo;
+        } else {
+            document.getElementById("observacoes").value = mov.observacoes === "-" ? "" : mov.observacoes;
+        }
+
+        // Rola até o formulário de forma suave
+        document.getElementById("registro").scrollIntoView({ behavior: "smooth" });
+    }
+
+    window.excluir = function(id) {
+        const movParaExcluir = movimentacoes.find(m => m.id === id);
+        if (!movParaExcluir) return;
+
+        // Se for uma ENTRADA, a exclusão causará redução do estoque. Validar integridade:
+        if (movParaExcluir.tipo === "Entrada") {
+            const estoqueFuturoSemEsse = calcularEstoqueAtual(id);
+            const cat = normalizarCategoriaItem(movParaExcluir.item);
+            if (estoqueFuturoSemEsse[movParaExcluir.laboratorio][cat] < 0) {
+                alert(`Impossível excluir! A remoção desta Entrada causaria estoque negativo para [${cat}] no [${movParaExcluir.laboratorio}].`);
+                return;
+            }
+        }
+
+        if (!confirm("Tem certeza que deseja remover esta movimentação? O estoque será recalculado.")) return;
+
+        movimentacoes = movimentacoes.filter(m => m.id !== id);
+        if (editandoId === id) finalizarModoEdicao();
+
+        salvarLocalStorage();
+        atualizarTela();
+    }
+
+    /* ==========================================
+       DASHBOARD ATUALIZAÇÃO
+    ========================================== */
+    function atualizarDashboard() {
+        const estoqueReal = calcularEstoqueAtual();
+        
+        // Renderização dos Cards Resumo Gerais
+        let totalEstoqueGeral = 0;
+        let autorizadas = 0;
+        let incidentes = 0;
+
+        Object.keys(estoqueReal).forEach(lab => {
+            Object.keys(estoqueReal[lab]).forEach(cat => {
+                totalEstoqueGeral += estoqueReal[lab][cat];
+            });
+        });
+
+        movimentacoes.forEach(m => {
+            if (m.status === "autorizado") autorizadas++;
+            if (m.status === "nao_autorizado") incidentes++;
+        });
+
+        document.getElementById("totalEstoque").textContent = totalEstoqueGeral;
+        document.getElementById("totalMov").textContent = movimentacoes.length;
+        document.getElementById("totalAutorizadas").textContent = autorizadas;
+        document.getElementById("totalIncidentes").textContent = incidentes;
+
+        // Atualização dos Painéis Unitários por Laboratório
+        document.getElementById("lab1Mouse").textContent = estoqueReal["Laboratório 1"]["Mouse"];
+        document.getElementById("lab1Teclado").textContent = estoqueReal["Laboratório 1"]["Teclado"];
+        document.getElementById("lab1Fone").textContent = estoqueReal["Laboratório 1"]["Fone"];
+        document.getElementById("lab1Cabos").textContent = estoqueReal["Laboratório 1"]["Cabos"];
+
+        document.getElementById("lab2Mouse").textContent = estoqueReal["Laboratório 2"]["Mouse"];
+        document.getElementById("lab2Teclado").textContent = estoqueReal["Laboratório 2"]["Teclado"];
+        document.getElementById("lab2Fone").textContent = estoqueReal["Laboratório 2"]["Fone"];
+        document.getElementById("lab2Cabos").textContent = estoqueReal["Laboratório 2"]["Cabos"];
+    }
+
+    /* ==========================================
+       GRÁFICOS (CHART.JS)
+    ========================================== */
+    function atualizarGraficos() {
+        const isDark = document.documentElement.classList.contains("dark");
+        const textColor = isDark ? "#cbd5e1" : "#334155";
+        const gridColor = isDark ? "#334155" : "#e2e8f0";
+
+        // Contagem de volume por laboratório
+        let movLab1 = movimentacoes.filter(m => m.laboratorio === "Laboratório 1").length;
+        let movLab2 = movimentacoes.filter(m => m.laboratorio === "Laboratório 2").length;
+
+        // Contagem de Entradas vs Saídas
+        let totalEntradas = movimentacoes.filter(m => m.tipo === "Entrada").reduce((acc, m) => acc + m.quantidade, 0);
+        let totalSaidas = movimentacoes.filter(m => m.tipo === "Saída").reduce((acc, m) => acc + m.quantidade, 0);
+
+        // Destruição das instâncias anteriores para evitar bugs de sobreposição
+        if (chartLabsInstance) chartLabsInstance.destroy();
+        if (chartTiposInstance) chartTiposInstance.destroy();
+
+        // 1. Gráfico de Barras - Movimentações por Lab
+        const ctxLabs = document.getElementById("graficoLabs").getContext("2d");
+        chartLabsInstance = new Chart(ctxLabs, {
+            type: "bar",
+            data: {
+                labels: ["Laboratório 1", "Laboratório 2"],
+                datasets: [{
+                    label: "Nº de Movimentações",
+                    data: [movLab1, movLab2],
+                    backgroundColor: ["#3b82f6", "#10b981"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: textColor } }
+                },
+                scales: {
+                    x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                    y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
+                }
+            }
+        });
+
+        // 2. Gráfico de Pizza/Donut - Volume de Itens Entrada vs Saída
+        const ctxTipos = document.getElementById("graficoTipos").getContext("2d");
+        chartTiposInstance = new Chart(ctxTipos, {
+            type: "doughnut",
+            data: {
+                labels: ["Entradas (Qtd)", "Saídas (Qtd)"],
+                datasets: [{
+                    data: [totalEntradas, totalSaidas],
+                    backgroundColor: ["#16a34a", "#ea580c"],
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: { color: textColor } 
+                    }
+                }
+            }
+        });
+    }
+
+    /* ==========================================
+       EXPORTAÇÃO E LIMPEZA DE DADOS
+    ========================================== */
+    // Limpar Histórico Total
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+        if (!confirm("ATENÇÃO! Deseja realmente apagar em definitivo todo o histórico e zerar o estoque?")) return;
+        movimentacoes = [];
+        editandoId = null;
+        salvarLocalStorage();
+        finalizarModoEdicao();
+        atualizarTela();
+    });
+
+    // Exportar Histórico Ativo Filtrado para CSV
+    document.getElementById("btnExportarCSV").addEventListener("click", () => {
+        if (movimentacoes.length === 0) {
+            alert("Não existem registros de movimentações para exportação.");
+            return;
+        }
+
+        const busca = document.getElementById("pesquisa").value.toLowerCase();
+        const filtroLab = document.getElementById("filtroLab").value;
+
+        let dadosFiltrados = movimentacoes.filter(m => {
+            const matchLab = (filtroLab === "Todos" || m.laboratorio === filtroLab);
+            const termoRespObs = m.status === "autorizado" ? m.responsavel : m.observacoes;
+            const matchBusca = !busca || 
+                m.item.toLowerCase().includes(busca) ||
+                m.tipo.toLowerCase().includes(busca) ||
+                termoRespObs.toLowerCase().includes(busca);
+            return matchLab && matchBusca;
+        });
+
+        let csvContent = "\uFEFF"; // BOM para o Excel interpretar acentos nativos em UTF-8
+        csvContent += "Data/Hora;Laboratorio;Item;Quantidade;Tipo;Status;Responsavel;Autorizador;Motivo/Observacoes\n";
+
+        dadosFiltrados.forEach(m => {
+            const detalheAdicional = m.status === "autorizado" ? m.motivo : m.observacoes;
+            const linha = [
+                m.dataHora,
+                m.laboratorio,
+                m.item,
+                m.quantidade,
+                m.tipo,
+                m.status,
+                m.responsavel,
+                m.autorizador,
+                detalheAdicional
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";");
+            csvContent += linha + "\n";
+        });
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `relatorio_perifericos_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+
+    // Impressão limpa focada em Relatório
+    document.getElementById("btnExportarPDF").addEventListener("click", () => {
+        window.print();
+    });
+
+    /* ==========================================
+       FILTROS EM TEMPO REAL
+    ========================================== */
+    document.getElementById("pesquisa").addEventListener("input", renderTabela);
+    document.getElementById("filtroLab").addEventListener("change", renderTabela);
+
+    /* ==========================================
+       INICIALIZAÇÃO DO ECOSSISTEMA
+    ========================================== */
+    function atualizarTela() {
+        renderTabela();
+        atualizarDashboard();
+        atualizarGraficos();
+    }
+
+    // Disparo Inicial
+    atualizarTela();
+</script>
+</body>
+</html>
